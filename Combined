@@ -621,6 +621,40 @@ def distribution_history(data):
         rows
     )
 
+def monthly_most_donated():
+    data = load_data()
+    donations = data["donations"]
+
+    monthly_food = {}
+
+    for donation in donations:
+        month = donation["donated_on"][:7]
+        food = donation["food_name"]
+        quantity = donation["original_quantity"]
+
+        if month not in monthly_food:
+            monthly_food[month] = {}
+
+        if food not in monthly_food[month]:
+            monthly_food[month][food] = 0
+
+        monthly_food[month][food] += quantity
+
+    print("\nMONTHLY MOST DONATED PRODUCT REPORT")
+
+    if not monthly_food:
+        print("No donation records found.")
+        return
+
+    for month in sorted(monthly_food):
+        highest = max(monthly_food[month].values())
+
+        print(f"\n{month}")
+
+        for food, quantity in monthly_food[month].items():
+            if quantity == highest:
+                print(f"Most donated: {food}")
+                print(f"Total quantity: {quantity}")
 
 def distribution_menu(data):
     while True:
@@ -629,7 +663,8 @@ def distribution_menu(data):
         print("2. Display NGO requests")
         print("3. Allocate food to an NGO request")
         print("4. View distribution history")
-        print("5. Back to main menu")
+        print("5. Monthly Most Donated Product")
+        print("6. Back to main menu")
         choice = read_choice("Choose: ", ["1", "2", "3", "4", "5"])
 
         if choice == "1":
@@ -640,6 +675,8 @@ def distribution_menu(data):
             allocate_food(data)
         elif choice == "4":
             distribution_history(data)
+        elif choice == "5":
+            monthly_most_donated()    
         else:
             break
 
