@@ -1,0 +1,155 @@
+import csv
+import os
+
+DONORS_FILE = "donors.csv"
+DONATIONS_FILE = "donations.csv"
+FIELDS = ["donor_id", "name", "contact", "location"]
+
+
+def load_donors():
+    donors = []
+    if os.path.exists(DONORS_FILE):
+        with open(DONORS_FILE, "r", newline="") as file:
+            for row in csv.DictReader(file):
+                donors.append(row)
+    return donors
+
+
+def save_donors(donors):
+    with open(DONORS_FILE, "w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(donors)
+
+
+def find_donor_by_id(donors, donor_id):
+    for donor in donors:
+        if donor["donor_id"] == donor_id.strip().upper():
+            return donor
+    return None
+
+
+def show_donor(donor):
+    print(donor["donor_id"], "|", donor["name"], "|",
+          donor["contact"], "|", donor["location"])
+
+
+def get_details():
+    while True:
+        name = input("Name: ").strip()
+        contact = input("Contact (10 digits): ").strip()
+        location = input("Location: ").strip()
+        if name == "" or location == "":
+            print("Error: fields cannot be empty.")
+        elif len(contact) != 10 or not contact.isdigit():
+            print("Error: contact number must be exactly 10 digits.")
+        else:
+            return {"name": name, "contact": contact, "location": location}
+
+
+def register_donor(donors):
+    donor_id = input("Donor ID: ").strip().upper()
+    if donor_id == "":
+        print("Error: Donor ID cannot be empty.")
+    elif find_donor_by_id(donors, donor_id) is not None:
+        print("Error: this Donor ID already exists.")
+    else:
+        donor = get_details()
+        donor["donor_id"] = donor_id
+        donors.append(donor)
+        save_donors(donors)
+        print("Success: donor registered.")
+
+
+def display_donors(donors):
+    if len(donors) == 0:
+        print("No donors registered yet.")
+        return
+    for donor in donors:
+        show_donor(donor)
+    print("Total donors:", len(donors))
+
+
+def search_donor(donors):
+    keyword = input("Enter Donor ID or Name: ").strip().lower()
+    if keyword == "":
+        print("Error: search text cannot be empty.")
+        return
+    found = False
+    for donor in donors:
+        if keyword == donor["donor_id"].lower() or keyword in donor["name"].lower():
+            show_donor(donor)
+            found = True
+    if not found:
+        print("No donor found.")
+
+
+def update_donor(donors):
+    donor = find_donor_by_id(donors, input("Enter Donor ID to update: "))
+    if donor is None:
+        print("Error: donor not found.")
+        return
+    show_donor(donor)
+    donor.update(get_details())
+    save_donors(donors)
+    print("Success: donor updated.")
+
+
+def delete_donor(donors):
+    donor = find_donor_by_id(donors, input("Enter Donor ID to delete: "))
+    if donor is None:
+        print("Error: donor not found.")
+        return
+    donors.remove(donor)
+    save_donors(donors)
+    print("Success: donor deleted.")
+
+
+def view_donation_history(donors):
+    donor = find_donor_by_id(donors, input("Enter Donor ID: "))
+    if donor is None:
+        print("Error: donor not found.")
+        return
+    found = False
+    if os.path.exists(DONATIONS_FILE):
+        with open(DONATIONS_FILE, "r", newline="") as file:
+            for row in csv.DictReader(file):
+                if row.get("donor_id", "").upper() == donor["donor_id"]:
+                    print(row)
+                    found = True
+    if not found:
+        print("No donation records found.")
+
+
+def donor_menu():
+    donors = load_donors()
+    while True:
+        print("\n===== FoodConnect: Donor Management =====")
+        print("1. Register Donor")
+        print("2. Display All Donors")
+        print("3. Search Donor")
+        print("4. Update Donor Details")
+        print("5. Delete Donor")
+        print("6. View Donor Donation History")
+        print("7. Exit")
+        choice = input("Enter your choice (1-7): ").strip()
+
+        if choice == "1":
+            register_donor(donors)
+        elif choice == "2":
+            display_donors(donors)
+        elif choice == "3":
+            search_donor(donors)
+        elif choice == "4":
+            update_donor(donors)
+        elif choice == "5":
+            delete_donor(donors)
+        elif choice == "6":
+            view_donation_history(donors)
+        elif choice == "7":
+            break
+        else:
+            print("Error: invalid choice.")
+
+if __name__ == "__main__":
+    donor_menu()
