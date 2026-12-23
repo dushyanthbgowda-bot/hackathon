@@ -1,72 +1,109 @@
+"""FoodConnect – Part 4: Reports and Data Management.
+Implements JSON loading/saving and CSV export of distribution transactions.
+Uses the shared foodconnect_data.json data file."""
+
 import csv
 import json
 import os
-from datetime import date
+from datetime import date, datetime
+from collections import defaultdict
 
-FIELDS = ["donor_id", "name", "contact", "location"]
+DATA_FILE = "foodconnect_data.json"
+REPORT_FILE = "foodconnect_report.csv"
+DATE_FORMAT = "%Y-%m-%d"
+
+DEFAULT_DATA = {
+    "donors": [],
+    "donations": [],
+    "requests": [],
+    "distributions": []
+}
+
+def load_data():
+
+    if not os.path.exists(DATA_FILE):
+        return {
+            "donors": [],
+            "donations": [],
+            "requests": [],
+            "distributions": []
+        }
+
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as file:
+            data = json.load(file)
+
+                                                
+        for key in DEFAULT_DATA:
+            if key not in data or not isinstance(data[key], list):
+                data[key] = []
+
+        return data
+    except (json.JSONDecodeError, OSError) as error:
+        print("Could not read the data file:", error)
+        print("Starting with empty data. The original file has not been overwritten.")
+        return {
+            "donors": [],
+            "donations": [],
+            "requests": [],
+            "distributions": []
+        }
 
 
-def save_json(filename, records):
-    with open(filename, "w") as file:
-        json.dump(records, file)
+def save_data(data):
+
+    temporary_file = DATA_FILE + ".tmp"
+    try:
+        with open(temporary_file, "w", encoding="utf-8") as file:
+            json.dump(data, file, indent=4)
+        os.replace(temporary_file, DATA_FILE)
+        return True
+    except OSError as error:
+        print("Error saving data:", error)
+        if os.path.exists(temporary_file):
+            os.remove(temporary_file)
+        return False
 
 
-def load_json(filename):
-    if not os.path.exists(filename):
-        return []
-    with open(filename) as file:
-        return json.load(file)
+def read_choice(prompt, valid_choices):
+    while True:
+        choice = input(prompt).strip()
+        if choice in valid_choices:
+            return choice
+        print("Invalid choice. Choose:", ", ".join(valid_choices))
 
 
-def save_all(donors, donations, distributions):
-    with open("donors.csv", "w", newline="") as file:
-        writer = csv.DictWriter(file, FIELDS)
-        writer.writeheader()
-        writer.writerows(donors)
-    save_json("donations.json", donations)
-    save_json("distributions.json", distributions)
+def export_report_csv(data):
+
+    fields = [
+        "transaction_id", "date", "request_id", "ngo_name",
+        "donation_id", "food_name", "donor_name", "quantity", "unit"
+    ]
+
+    try:
+        with open(REPORT_FILE, "w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=fields)
+            writer.writeheader()
+            for transaction in data["distributions"]:
+                writer.writerow({
+                    field: transaction.get(field, "")
+                    for field in fields
+                })
+        print("CSV report exported to:", os.path.abspath(REPORT_FILE))
+    except OSError as error:
+        print("Could not export report:", error)
 
 
-def load_all():
-    donors = []
-    if os.path.exists("donors.csv"):
-        with open("donors.csv", newline="") as file:
-            donors = list(csv.DictReader(file))
-    return donors, load_json("donations.json"), load_json("distributions.json")
-
-
-def generate_report(donors, donations, distributions):
-    distributed = 0
-    given = {}
-    for t in distributions:
-        distributed += t["quantity"]
-        given[t["donation_id"]] = given.get(t["donation_id"], 0) + t["quantity"]
-
-    available = 0
-    expired = 0
-    donor_total = {}
-    for d in donations:
-        if d["expiry_date"] < str(date.today()):
-            expired += d["quantity"]
-        else:
-            available += d["quantity"]
-        amount = d["quantity"] + given.get(d["donation_id"], 0)
-        donor_total[d["donor_id"]] = donor_total.get(d["donor_id"], 0) + amount
-
-    total = available + expired + distributed
-
-    print("--- FOODCONNECT REPORT ---")
-    print("Total donated:", total)
-    print("Distributed:", distributed)
-    print("Available:", available)
-    print("Expired:", expired)
-    if total > 0:
-        print("Success:", round(distributed / total * 100, 2), "%")
-
-    print("Top 3 donors:")
-    for donor_id in sorted(donor_total, key=donor_total.get, reverse=True)[:3]:
-        print(donor_id, "-", donor_total[donor_id])
-
-    print("Distributions:")
-    for t in distributions:
-        print(t["transaction_id"], t["donation_id"], t["ngo_name"], t["quantity"], t["date"])
+if __name__ == "__main__":
+    data = load_data()
+    print("\nFOODCONNECT – REPORTS AND DATA MANAGEMENT")
+    print("1. Load previous records from JSON")
+    print("2. Save current records to JSON")
+    print("3. Export distribution transactions to CSV")
+    choice = read_choice("Choose (1-3): ", ["1", "2", "3"])
+    if choice == "1":
+        print("Records loaded. Donors:", len(data["donors"]), "| Donations:", len(data["donations"]), "| NGO requests:", len(data["requests"]), "| Distributions:", len(data["distributions"]))
+    elif choice == "2":
+        print("Data saved." if save_data(data) else "Data could not be saved.")
+    else:
+        export_report_csv(data)
