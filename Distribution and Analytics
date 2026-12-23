@@ -3,7 +3,6 @@ from datetime import date
 requests = []
 transactions = []
 
-# Register NGO food requests
 def register_request():
     ngo = input("Enter NGO name: ")
     food = input("Enter required food: ")
@@ -18,7 +17,6 @@ def register_request():
     print("Request registered successfully!")
 
 
-# Allocate food to NGO requests
 def allocate_food(donations):
     food = input("Enter food name to distribute: ")
     qty = int(input("Enter quantity to distribute: "))
@@ -53,7 +51,6 @@ def allocate_food(donations):
     print("Food not available!")
 
 
-# Calculate total food distributed
 def total_distributed():
     total = 0
 
@@ -63,7 +60,6 @@ def total_distributed():
     print("Total food distributed:", total)
 
 
-# Identify top 3 donors
 def top_donors():
     donor_totals = {}
 
@@ -80,7 +76,6 @@ def top_donors():
         print(donor, "-", qty)
 
 
-# Calculate distribution percentage
 def distribution_percentage(donations):
     total = sum(d["qty"] for d in donations)
     distributed = sum(t["qty"] for t in transactions)
@@ -93,8 +88,6 @@ def distribution_percentage(donations):
         percentage = (distributed / original) * 100
         print("Successfully distributed:", round(percentage, 2), "%")
 
-
-# Main menu
 def part_c(donations):
     while True:
         print("\n--- FOODCONNECT PART C ---")
