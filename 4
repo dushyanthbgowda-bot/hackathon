@@ -1,1 +1,72 @@
+import csv
+import json
+import os
+from datetime import date
 
+FIELDS = ["donor_id", "name", "contact", "location"]
+
+
+def save_json(filename, records):
+    with open(filename, "w") as file:
+        json.dump(records, file)
+
+
+def load_json(filename):
+    if not os.path.exists(filename):
+        return []
+    with open(filename) as file:
+        return json.load(file)
+
+
+def save_all(donors, donations, distributions):
+    with open("donors.csv", "w", newline="") as file:
+        writer = csv.DictWriter(file, FIELDS)
+        writer.writeheader()
+        writer.writerows(donors)
+    save_json("donations.json", donations)
+    save_json("distributions.json", distributions)
+
+
+def load_all():
+    donors = []
+    if os.path.exists("donors.csv"):
+        with open("donors.csv", newline="") as file:
+            donors = list(csv.DictReader(file))
+    return donors, load_json("donations.json"), load_json("distributions.json")
+
+
+def generate_report(donors, donations, distributions):
+    distributed = 0
+    given = {}
+    for t in distributions:
+        distributed += t["quantity"]
+        given[t["donation_id"]] = given.get(t["donation_id"], 0) + t["quantity"]
+
+    available = 0
+    expired = 0
+    donor_total = {}
+    for d in donations:
+        if d["expiry_date"] < str(date.today()):
+            expired += d["quantity"]
+        else:
+            available += d["quantity"]
+        amount = d["quantity"] + given.get(d["donation_id"], 0)
+        donor_total[d["donor_id"]] = donor_total.get(d["donor_id"], 0) + amount
+
+    total = available + expired + distributed
+
+    print("--- FOODCONNECT REPORT ---")
+    print("Total donated:", total)
+    print("Distributed:", distributed)
+    print("Available:", available)
+    print("Expired:", expired)
+    if total > 0:
+        print("Success:", round(distributed / total * 100, 2), "%")
+
+    print("Top 3 donors:")
+    for donor_id in sorted(donor_total, key=donor_total.get, reverse=True)[:3]:
+        print(donor_id, "-", donor_total[donor_id])
+
+    print("Distributions:")
+    for t in distributions:
+        print(t["transaction_id"], t["donation_id"], t["ngo_name"], t["quantity"], t["date"])
