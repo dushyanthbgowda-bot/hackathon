@@ -155,3 +155,68 @@ def donor_menu():
 
 if __name__ == "__main__":
     donor_menu()
+
+from datetime import datetime, date
+def add(donations):
+    d={}
+    d["id"]=int(input("Donation ID: "))
+    d["food"]=input("Food Name: ")
+    d["qty"]=int(input("Quantity: "))
+    d["type"]=input("Food Type: ")
+    d["expiry"]=input("Expiry (YYYY-MM-DD): ")
+    d["donor"]=input("Donor Name: ")
+    donations.append(d)
+    print("Donation added")
+def valid(d):
+    expiry=datetime.strptime(d["expiry"],"%Y-%m-%d").date()
+    return expiry>=date.today()
+def display(donations):
+    for d in donations:
+        if valid(d) and d["qty"]>0:
+            print(d)
+def search(donations):
+    key=input("Enter ID or Food Type: ")
+    for d in donations:
+        if str(d["id"])==key or d["type"].lower()==key.lower():
+            print(d)
+def update(donations):
+    id=int(input("Enter Donation ID: "))
+    for d in donations:
+        if d["id"]==id and valid(d):
+            d["qty"]=int(input("New Quantity: "))
+            print("Updated")
+            return
+    print("Donation not available")
+def nearing_expiry(donations):
+    for d in donations:
+        expiry=datetime.strptime(d["expiry"],"%Y-%m-%d").date()
+        days=(expiry-date.today()).days
+        if 0<=days<=3 and d["qty"]>0:
+            print(d)
+def check(donations,id):
+    for d in donations:
+        if d["id"]==id:
+            return valid(d) and d["qty"]>0
+    return False
+def part_b(donations):
+    while True:
+        print("\n1.Add 2.Display 3.Search 4.Update")
+        print("5.Near Expiry 6.Check Expiry 7.Exit")
+        ch=input("Enter choice: ")
+        if ch=="1":
+            add(donations)
+        elif ch=="2":
+            display(donations)
+        elif ch=="3":
+            search(donations)
+        elif ch=="4":
+            update(donations)
+        elif ch=="5":
+            nearing_expiry(donations)
+        elif ch=="6":
+            id=int(input("Donation ID: "))
+            print(check(donations,id))
+        elif ch=="7":
+            break
+        else:
+            print("Invalid choice")
