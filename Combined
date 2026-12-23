@@ -220,3 +220,119 @@ def part_b(donations):
             break
         else:
             print("Invalid choice")
+from datetime import date
+
+requests = []
+transactions = []
+
+def register_request():
+    ngo = input("Enter NGO name: ")
+    food = input("Enter required food: ")
+    qty = int(input("Enter required quantity: "))
+
+    requests.append({
+        "ngo": ngo,
+        "food": food,
+        "qty": qty
+    })
+
+    print("Request registered successfully!")
+
+
+def allocate_food(donations):
+    food = input("Enter food name to distribute: ")
+    qty = int(input("Enter quantity to distribute: "))
+    ngo = input("Enter NGO name: ")
+
+    for d in donations:
+        if d["food"].lower() == food.lower():
+
+            # Check expiry date
+            if date.fromisoformat(d["expiry"]) < date.today():
+                print("Food has expired! Distribution not allowed.")
+                return
+
+            # Check availability
+            if d["qty"] >= qty:
+                d["qty"] -= qty
+
+                transactions.append({
+                    "ngo": ngo,
+                    "food": food,
+                    "qty": qty,
+                    "donor": d["donor"]
+                })
+
+                print("Food distributed successfully!")
+                return
+
+            else:
+                print("Insufficient food quantity!")
+                return
+
+    print("Food not available!")
+
+
+def total_distributed():
+    total = 0
+
+    for t in transactions:
+        total += t["qty"]
+
+    print("Total food distributed:", total)
+
+
+def top_donors():
+    donor_totals = {}
+
+    for t in transactions:
+        donor = t["donor"]
+        donor_totals[donor] = donor_totals.get(donor, 0) + t["qty"]
+
+    top = sorted(donor_totals.items(),
+                 key=lambda x: x[1], reverse=True)
+
+    print("Top 3 Donors:")
+
+    for donor, qty in top[:3]:
+        print(donor, "-", qty)
+
+
+def distribution_percentage(donations):
+    total = sum(d["qty"] for d in donations)
+    distributed = sum(t["qty"] for t in transactions)
+
+    original = total + distributed
+
+    if original == 0:
+        print("No donations available.")
+    else:
+        percentage = (distributed / original) * 100
+        print("Successfully distributed:", round(percentage, 2), "%")
+
+def part_c(donations):
+    while True:
+        print("\n--- FOODCONNECT PART C ---")
+        print("1. Register NGO Request")
+        print("2. Allocate Food")
+        print("3. Total Food Distributed")
+        print("4. Top 3 Donors")
+        print("5. Distribution Percentage")
+        print("6. Exit")
+
+        ch = input("Enter choice: ")
+
+        if ch == "1":
+            register_request()
+        elif ch == "2":
+            allocate_food(donations)
+        elif ch == "3":
+            total_distributed()
+        elif ch == "4":
+            top_donors()
+        elif ch == "5":
+            distribution_percentage(donations)
+        elif ch == "6":
+            break
+        else:
+            print("Invalid choice!")
