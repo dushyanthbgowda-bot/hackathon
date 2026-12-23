@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FoodConnect brings people and community organisations together to share surplus food and reduce waste.">
+  <title>{% block title %}FoodConnect{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">f</span><span>food<span class="brand-accent">connect</span></span></a>
+      <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('about') }}" class="{% if request.endpoint == 'about' %}active{% endif %}">About</a>
+        <a href="{{ url_for('home') }}#how-it-works">How it works</a>
+        <a class="nav-login" href="#get-started">Log in</a>
+        <a class="button button-small" href="#get-started">Get started <span>↗</span></a>
+      </div>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="footer">
+    <div class="container footer-main">
+      <div><a class="brand footer-brand" href="{{ url_for('home') }}"><span class="brand-mark">f</span><span>food<span class="brand-accent">connect</span></span></a><p>Good food deserves a good destination.</p></div>
+      <div class="footer-links"><a href="{{ url_for('about') }}">Our story</a><a href="{{ url_for('home') }}#how-it-works">How it works</a><a href="#get-started">Join the movement</a></div>
+      <div class="footer-note">Made with care, for a world<br>with less food waste. <span>♥</span></div>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 FoodConnect</span><span>Share food. Spread hope. Reduce waste.</span></div>
+  </footer>
+</body>
+</html>

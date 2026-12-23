@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}About FoodConnect — Food with a purpose{% endblock %}
+{% block content %}
+<section class="about-hero">
+  <div class="container about-hero-grid"><div><span class="eyebrow"><span class="eyebrow-dot"></span> OUR STORY</span><h1>Because good food<br>should <span>never go to waste.</span></h1><p>FoodConnect is built around a simple belief: the food we don't need could be exactly what someone else does.</p><a class="button" href="{{ url_for('home') }}#how-it-works">See how it works <span>↗</span></a></div><div class="about-image"><img src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1000&q=85" alt="Volunteers organising food donations"></div></div>
+</section>
+<section class="about-values"><div class="container"><div class="section-heading"><div><span class="eyebrow">WHAT WE BELIEVE</span><h2>Better together,<br><span>by design.</span></h2></div><p>We're creating a friendly bridge between people who have food to share and organisations doing meaningful work.</p></div><div class="values-grid"><article><span>♡</span><h3>Kindness first</h3><p>Every donation is an act of care. We make it easier for that care to reach further.</p></article><article><span>♧</span><h3>Waste less</h3><p>Surplus food is a resource. Thoughtful coordination helps it find a useful destination.</p></article><article><span>✳</span><h3>Community always</h3><p>Real change happens when donors, NGOs, and neighbours work together.</p></article></div></div></section>
+<section class="about-callout"><div class="container"><p>“Share food. Spread hope. Reduce waste.”</p><a class="text-link" href="{{ url_for('home') }}#get-started">Be part of the story <span>↗</span></a></div></section>
+{% endblock %}
